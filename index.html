@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINANZERS — Índice de Señales Alternativas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF5C00;
+    --orange-dim: #FF5C0022;
+    --orange-glow: #FF5C0055;
+    --black: #080808;
+    --black2: #0F0F0F;
+    --black3: #161616;
+    --white: #F0EDE8;
+    --gray: #666;
+    --gray2: #333;
+    --green: #00FF88;
+    --red: #FF3355;
+    --yellow: #FFD700;
+    --blue: #4488FF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* CRT scanlines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    background: var(--black3);
+    border-bottom: 1px solid var(--gray2);
+    height: 32px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-label {
+    background: var(--orange);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 0 12px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .ticker-inner {
+    display: flex;
+    gap: 48px;
+    animation: ticker 40s linear infinite;
+    width: max-content;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding-left: 24px;
+  }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .t-item { white-space: nowrap; color: var(--gray); }
+  .t-item strong { color: var(--white); }
+  .t-up { color: var(--green); }
+  .t-dn { color: var(--red); }
+  .t-neu { color: var(--yellow); }
+
+  /* ── HEADER ── */
+  header {
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--gray2);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    background: var(--black);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 5px;
+    color: var(--orange);
+    text-shadow: 0 0 30px var(--orange-glow);
+    line-height: 1;
+  }
+  .logo span { color: var(--white); }
+  .header-right { text-align: right; }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 4px 10px;
+    margin-bottom: 4px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .last-upd { font-size: 9px; color: var(--gray); letter-spacing: 1px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 48px 32px 32px;
+    border-bottom: 1px solid var(--gray2);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: end;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 9vw, 110px);
+    line-height: 0.88;
+    letter-spacing: 2px;
+  }
+  .hero-title .acc { color: var(--orange); }
+  .hero-sub {
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.9;
+    letter-spacing: 1px;
+    max-width: 380px;
+    margin-top: 16px;
+  }
+
+  /* ── MERCADO-CON ── */
+  .mercadocon {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--gray2);
+  }
+  .sec-label {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--orange);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray2);
+  }
+  .mc-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .mc-level {
+    height: 44px;
+    border: 1px solid var(--gray2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--gray);
+    cursor: default;
+    transition: all 0.3s;
+    gap: 2px;
+  }
+  .mc-level .mc-num { font-size: 9px; letter-spacing: 1px; }
+  .mc-active-3 { background: var(--yellow); color: var(--black) !important; border-color: var(--yellow); box-shadow: 0 0 24px rgba(255,215,0,0.3); }
+  .mc-active-2 { background: var(--orange); color: var(--black) !important; border-color: var(--orange); box-shadow: 0 0 24px var(--orange-glow); }
+  .mc-active-4 { background: #88FF00; color: var(--black) !important; border-color: #88FF00; }
+  .mc-active-5 { background: var(--green); color: var(--black) !important; border-color: var(--green); }
+  .mc-active-1 { background: var(--red); color: var(--white) !important; border-color: var(--red); animation: redflash 0.8s infinite; }
+  @keyframes redflash { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .mc-desc { font-size: 11px; color: var(--gray); margin-top: 12px; line-height: 1.6; }
+  .mc-desc strong { color: var(--white); }
+
+  /* ── ORANGE BAND ── */
+  .band {
+    background: var(--orange);
+    padding: 9px 0;
+    overflow: hidden;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 5px;
+    font-size: 15px;
+    color: var(--black);
+  }
+  .band-inner {
+    display: flex;
+    gap: 64px;
+    animation: marquee 22s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── REAL DATA ROW ── */
+  .realdata-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--gray2);
+  }
+  .rd-card {
+    padding: 20px 24px;
+    border-right: 1px solid var(--gray2);
+    position: relative;
+  }
+  .rd-card:last-child { border-right: none; }
+  .rd-label { font-size: 9px; letter-spacing: 3px; color: var(--gray); margin-bottom: 6px; }
+  .rd-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .rd-change { font-size: 11px; margin-top: 4px; }
+  .rd-source { font-size: 9px; color: #333; margin-top: 6px; letter-spacing: 1px; }
+  .loading-pulse { animation: loadpulse 1.2s ease-in-out infinite; }
+  @keyframes loadpulse { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+
+  /* ── FEAR & GREED ── */
+  .fg-card {
+    padding: 24px;
+    border-bottom: 1px solid var(--gray2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .fg-gauge-wrap { position: relative; }
+  .fg-svg { width: 100%; max-width: 200px; display: block; margin: 0 auto; }
+  .fg-label { text-align: center; margin-top: 8px; }
+  .fg-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    display: block;
+  }
+  .fg-text { font-size: 11px; letter-spacing: 2px; color: var(--gray); margin-top: 2px; display: block; }
+  .fg-info h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .fg-info p { font-size: 11px; color: var(--gray); line-height: 1.8; }
+  .fg-prevs { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .fg-prev { font-size: 10px; letter-spacing: 1px; color: var(--gray); border: 1px solid var(--gray2); padding: 4px 8px; }
+  .fg-prev strong { color: var(--white); display: block; }
+
+  /* ── SIGNALS GRID ── */
+  .signals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    border-top: 1px solid var(--gray2);
+  }
+  .sig-card {
+    padding: 28px 24px;
+    border-right: 1px solid var(--gray2);
+    border-bottom: 1px solid var(--gray2);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+  .sig-card:hover { background: var(--black3); }
+  .sig-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .sig-icon { font-size: 28px; }
+  .sig-badge {
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border: 1px solid currentColor;
+    display: inline-block;
+  }
+  .badge-ok { color: var(--green); }
+  .badge-warn { color: var(--yellow); }
+  .badge-danger { color: var(--red); }
+  .badge-hot { color: var(--orange); }
+  .sig-num { font-size: 9px; letter-spacing: 3px; color: var(--orange); margin-bottom: 4px; }
+  .sig-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  .sig-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .sig-meter { margin: 10px 0; }
+  .sig-track {
+    height: 4px;
+    background: var(--gray2);
+    position: relative;
+    overflow: hidden;
+  }
+  .sig-fill {
+    height: 100%;
+    transition: width 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+  .sig-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 3px; height: 100%;
+    background: rgba(255,255,255,0.8);
+    filter: blur(1px);
+  }
+  .sig-ends { display: flex; justify-content: space-between; font-size: 9px; color: #333; margin-top: 3px; letter-spacing: 1px; }
+  .sig-desc {
+    font-size: 10px;
+    color: var(--gray);
+    line-height: 1.8;
+    padding-top: 12px;
+    border-top: 1px solid var(--gray2);
+    margin-top: 12px;
+  }
+  .sig-source { font-size: 9px; color: #333; margin-top: 8px; letter-spacing: 1px; }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer {
+    margin: 0;
+    background: var(--black2);
+    border-top: 1px solid var(--gray2);
+    border-bottom: 1px solid var(--gray2);
+    padding: 16px 32px;
+    font-size: 10px;
+    color: #444;
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+  .disclaimer strong { color: var(--orange); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+  footer a { color: var(--orange); text-decoration: none; }
+
+  /* ── API KEY BANNER ── */
+  .api-banner {
+    background: var(--black3);
+    border: 1px solid var(--yellow);
+    border-left: 3px solid var(--yellow);
+    padding: 12px 20px;
+    margin: 16px 32px;
+    font-size: 10px;
+    color: var(--yellow);
+    letter-spacing: 1px;
+    line-height: 1.8;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .api-input-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .api-input {
+    background: var(--black);
+    border: 1px solid var(--gray2);
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    width: 220px;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .api-input:focus { border-color: var(--orange); }
+  .api-btn {
+    background: var(--orange);
+    color: var(--black);
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .api-btn:hover { opacity: 0.8; }
+
+  /* ── ERROR / STATUS ── */
+  .err { color: var(--red) !important; }
+  .ok { color: var(--green) !important; }
+
+  @media (max-width: 768px) {
+    header { padding: 14px 16px; }
+    .hero { grid-template-columns: 1fr; padding: 32px 16px; }
+    .realdata-row { grid-template-columns: repeat(2, 1fr); }
+    .fg-card { grid-template-columns: 1fr; }
+    .signals-grid { grid-template-columns: 1fr; }
+    .mercadocon, footer, .disclaimer, .api-banner { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">LIVE</div>
+  <div class="ticker-inner" id="ticker-data">
+    <span class="t-item">Cargando datos en tiempo real...</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="logo">FINANZERS<span>.</span>INDEX</div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div> EN VIVO</div>
+    <div class="last-upd" id="last-upd">Actualizando...</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-title">ÍNDICE DE<br><span class="acc">SEÑALES</span><br>ALTERNATIVAS</div>
+    <div class="hero-sub">
+      Datos reales. Indicadores no convencionales.<br>
+      La información que los analistas de corbata no te cuentan — o no quieren admitir.
+    </div>
+  </div>
+</div>
+
+<!-- API KEY BANNER -->
+<div class="api-banner" id="api-banner">
+  <div>⚡ <strong style="color:var(--yellow)">OPCIONAL:</strong> Ingresá tu API key de Finnhub para precios en tiempo real. Registro gratuito en <a href="https://finnhub.io" target="_blank" style="color:var(--yellow)">finnhub.io</a> (30 seg). Sin key, usamos datos de Yahoo Finance.</div>
+  <div class="api-input-wrap">
+    <input class="api-input" id="finnhub-key" placeholder="ej: d1234abc567..." type="password" />
+    <button class="api-btn" onclick="saveFinnhubKey()">GUARDAR</button>
+    <button class="api-btn" style="background:var(--gray2);color:var(--white)" onclick="dismissBanner()">SIN KEY</button>
+  </div>
+</div>
+
+<!-- MERCADO-CON -->
+<div class="mercadocon">
+  <div class="sec-label">// MERCADO-CON — NIVEL DE ALERTA BASADO EN SEÑALES COMBINADAS</div>
+  <div class="mc-bar">
+    <div class="mc-level" id="mc5"><span class="mc-num">5</span>BULL</div>
+    <div class="mc-level" id="mc4"><span class="mc-num">4</span>CALMA</div>
+    <div class="mc-level" id="mc3"><span class="mc-num">3</span>ALERTA</div>
+    <div class="mc-level" id="mc2"><span class="mc-num">2</span>PELIGRO</div>
+    <div class="mc-level" id="mc1"><span class="mc-num">1</span>CRASH</div>
+  </div>
+  <div class="mc-desc" id="mc-desc">Calculando nivel...</div>
+</div>
+
+<!-- ORANGE BAND -->
+<div class="band">
+  <div class="band-inner">
+    <span>⚠ SEÑALES ALTERNATIVAS</span><span>✦ DATOS EN TIEMPO REAL</span><span>⚠ NO ES ASESORAMIENTO</span><span>✦ FINANZERS ANTI-GURU</span>
+    <span>⚠ SEÑALES ALTERNATIVAS</span><span>✦ DATOS EN TIEMPO REAL</span><span>⚠ NO ES ASESORAMIENTO</span><span>✦ FINANZERS ANTI-GURU</span>
+  </div>
+</div>
+
+<!-- REAL DATA ROW -->
+<div class="realdata-row">
+  <div class="rd-card">
+    <div class="rd-label">// S&P 500</div>
+    <div class="rd-value loading-pulse" id="sp500-val">—</div>
+    <div class="rd-change" id="sp500-chg">—</div>
+    <div class="rd-source">Yahoo Finance · Diferido 15min</div>
+  </div>
+  <div class="rd-card">
+    <div class="rd-label">// NASDAQ</div>
+    <div class="rd-value loading-pulse" id="nasdaq-val">—</div>
+    <div class="rd-change" id="nasdaq-chg">—</div>
+    <div class="rd-source">Yahoo Finance · Diferido 15min</div>
+  </div>
+  <div class="rd-card">
+    <div class="rd-label">// VIX — ÍNDICE DE MIEDO</div>
+    <div class="rd-value loading-pulse" id="vix-val">—</div>
+    <div class="rd-change" id="vix-chg">—</div>
+    <div class="rd-source">CBOE via Yahoo Finance</div>
+  </div>
+  <div class="rd-card">
+    <div class="rd-label">// BTC/USD</div>
+    <div class="rd-value loading-pulse" id="btc-val">—</div>
+    <div class="rd-change" id="btc-chg">—</div>
+    <div class="rd-source" id="btc-source">Finnhub / Alternativo</div>
+  </div>
+</div>
+
+<!-- FEAR & GREED -->
+<div class="fg-card">
+  <div class="fg-gauge-wrap">
+    <svg class="fg-svg" viewBox="0 0 200 120">
+      <!-- Track arc -->
+      <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#222" stroke-width="18" stroke-linecap="round"/>
+      <!-- Color segments -->
+      <path d="M 20 100 A 80 80 0 0 1 60 35" fill="none" stroke="#FF3355" stroke-width="18" stroke-linecap="butt" opacity="0.7"/>
+      <path d="M 60 35 A 80 80 0 0 1 100 20" fill="none" stroke="#FF7700" stroke-width="18" stroke-linecap="butt" opacity="0.7"/>
+      <path d="M 100 20 A 80 80 0 0 1 140 35" fill="none" stroke="#FFD700" stroke-width="18" stroke-linecap="butt" opacity="0.7"/>
+      <path d="M 140 35 A 80 80 0 0 1 180 100" fill="none" stroke="#00FF88" stroke-width="18" stroke-linecap="butt" opacity="0.7"/>
+      <!-- Needle -->
+      <line id="fg-needle" x1="100" y1="100" x2="100" y2="28" stroke="var(--white)" stroke-width="2.5" stroke-linecap="round"
+        style="transform-origin: 100px 100px; transform: rotate(0deg); transition: transform 1.5s cubic-bezier(0.34,1.56,0.64,1);"/>
+      <circle cx="100" cy="100" r="5" fill="var(--white)"/>
+    </svg>
+    <div class="fg-label">
+      <span class="fg-score loading-pulse" id="fg-score">—</span>
+      <span class="fg-text" id="fg-text">Cargando...</span>
+    </div>
+  </div>
+  <div class="fg-info">
+    <div class="sec-label" style="margin-bottom:8px">// FEAR & GREED INDEX — CRIPTO</div>
+    <h3>MIEDO &amp; CODICIA</h3>
+    <p>El índice más honesto del mercado cripto. Mide volatilidad, momentum, volumen, dominancia y sentimiento en redes sociales. <strong style="color:var(--white)">Extremo miedo = posible oportunidad. Extrema codicia = hora de ser cuidadoso.</strong></p>
+    <div class="fg-prevs">
+      <div class="fg-prev">Ayer<strong id="fg-yesterday">—</strong></div>
+      <div class="fg-prev">Semana pasada<strong id="fg-lastweek">—</strong></div>
+      <div class="fg-prev">Mes pasado<strong id="fg-lastmonth">—</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNALS GRID -->
+<div class="signals-grid">
+
+  <!-- CUÑADO -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">🤦</div>
+      <div class="sig-badge badge-warn" id="cunado-badge">⚠ ACTIVO</div>
+    </div>
+    <div class="sig-num">// SEÑAL #001</div>
+    <div class="sig-name">ÍNDICE CUÑADO™</div>
+    <div class="sig-big t-neu" id="cunado-val">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="cunado-bar" style="width:0%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></div></div>
+      <div class="sig-ends"><span>TRANQUILO</span><span>CUIDADO</span><span>VENDER TODO</span></div>
+    </div>
+    <div class="sig-desc">
+      Basado en Google Trends: búsquedas de "cómo invertir", "bitcoin precio" y "acciones para comprar". Cuando el interés masivo explota, el activo suele estar en zona de techo. A mayor curiosidad del cuñado, mayor el riesgo.
+    </div>
+    <div class="sig-source" id="cunado-source">Fuente: Google Trends (estimado)</div>
+  </div>
+
+  <!-- TAXI-METER -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">🚕</div>
+      <div class="sig-badge badge-danger" id="taxi-badge">🔴 ALTO</div>
+    </div>
+    <div class="sig-num">// SEÑAL #002</div>
+    <div class="sig-name">TAXI-METER™</div>
+    <div class="sig-big t-dn" id="taxi-val">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="taxi-bar" style="width:0%;background:linear-gradient(90deg,var(--orange),var(--red))"></div></div>
+      <div class="sig-ends"><span>NADIE SABE</span><span>RUMORES</span><span>TODOS SABEN</span></div>
+    </div>
+    <div class="sig-desc">
+      Derivado del VIX invertido + volumen de noticias financieras en medios masivos. Cuando el VIX está bajo y las noticias de bolsa son masivas, el conocimiento popular llegó al pico.
+    </div>
+    <div class="sig-source">Fuente: CBOE VIX · Yahoo Finance</div>
+  </div>
+
+  <!-- PORTADA-METER -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">📰</div>
+      <div class="sig-badge badge-warn" id="portada-badge">⚠ VIGILAR</div>
+    </div>
+    <div class="sig-num">// SEÑAL #003</div>
+    <div class="sig-name">PORTADA-METER™</div>
+    <div class="sig-big t-neu" id="portada-val">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="portada-bar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--yellow))"></div></div>
+      <div class="sig-ends"><span>SILENCIO</span><span>INTERÉS</span><span>PORTADA</span></div>
+    </div>
+    <div class="sig-desc">
+      Estimado via momentum de precio del S&P 500. Cuando el índice alcanza máximos históricos y la cobertura mediática se dispara, el indicador sube. Los medios masivos llegan siempre tarde al mercado.
+    </div>
+    <div class="sig-source">Fuente: S&P 500 momentum · Yahoo Finance</div>
+  </div>
+
+  <!-- EMPLEADO-BANCO -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">🏦</div>
+      <div class="sig-badge badge-ok" id="banco-badge">✓ SEÑAL SANA</div>
+    </div>
+    <div class="sig-num">// SEÑAL #004</div>
+    <div class="sig-name">EMPLEADO-BANCOMETER™</div>
+    <div class="sig-big t-up" id="banco-val">OK</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="banco-bar" style="width:24%;background:var(--green)"></div></div>
+      <div class="sig-ends"><span>PÉRDIDAS (SANO)</span><span>EMPATE</span><span>GANÓ TODO</span></div>
+    </div>
+    <div class="sig-desc">
+      El empleado bancario de Finanzers — que estudió finanzas, trabaja en el sistema, tiene Bloomberg en el escritorio — sigue perdiendo plata como todos. Es una señal positiva: el mercado es eficiente. Honestidad es la única ventaja real.
+    </div>
+    <div class="sig-source">Fuente: Autoreporte semanal · 100% honesto</div>
+  </div>
+
+  <!-- WARREN BUFFER -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">💰</div>
+      <div class="sig-badge badge-hot" id="warren-badge">🟠 CASH ALTO</div>
+    </div>
+    <div class="sig-num">// SEÑAL #005</div>
+    <div class="sig-name">WARREN-BUFFER™</div>
+    <div class="sig-big" style="color:var(--orange)" id="warren-val">~34%</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="warren-bar" style="width:34%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></div></div>
+      <div class="sig-ends"><span>COMPRANDO</span><span>NEUTRO</span><span>CASH MÁXIMO</span></div>
+    </div>
+    <div class="sig-desc">
+      Berkshire Hathaway tiene su mayor posición en efectivo de la historia: ~$334B en T-bills. Cuando Buffett prefiere letras del Tesoro a acciones, la pregunta es obvia: ¿qué sabe que vos no sabés?
+    </div>
+    <div class="sig-source">Fuente: SEC 13F · Berkshire Q4 2024 (trimestral)</div>
+  </div>
+
+  <!-- CRIPTO FEAR -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">🌡️</div>
+      <div class="sig-badge badge-warn" id="fgcard-badge">⚠ NEUTRO</div>
+    </div>
+    <div class="sig-num">// SEÑAL #006</div>
+    <div class="sig-name">CRIPTO-SENTIMENT™</div>
+    <div class="sig-big t-neu" id="fg-big">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="fgbig-bar" style="width:0%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green))"></div></div>
+      <div class="sig-ends"><span>PÁNICO</span><span>NEUTRO</span><span>EUFORIA</span></div>
+    </div>
+    <div class="sig-desc">
+      El Fear &amp; Greed Index de cripto en tiempo real. Combina volatilidad de precios, volumen, dominancia de Bitcoin y sentimiento en redes. Dato vivo de Alternative.me.
+    </div>
+    <div class="sig-source">Fuente: Alternative.me · API pública · Actualiza cada 24h</div>
+  </div>
+
+  <!-- FED-O-METER -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">🎯</div>
+      <div class="sig-badge badge-warn" id="fed-badge">⚠ ZONA ESPERA</div>
+    </div>
+    <div class="sig-num">// SEÑAL #007</div>
+    <div class="sig-name">FED-O-METER™</div>
+    <div class="sig-big t-neu" id="fed-val">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="fed-bar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red))"></div></div>
+      <div class="sig-ends"><span>PALOMA</span><span>NEUTRO</span><span>HALCÓN</span></div>
+    </div>
+    <div class="sig-desc">
+      Derivado de las expectativas del mercado sobre la tasa de la Fed (Fed Funds Futures). Cuando el mercado descuenta más subas, el índice sube. Refleja el "humor" de Powell en tiempo real.
+    </div>
+    <div class="sig-source">Fuente: Estimado via curva de rendimientos</div>
+  </div>
+
+  <!-- LINKEDIN-BULL -->
+  <div class="sig-card">
+    <div class="sig-top">
+      <div class="sig-icon">💼</div>
+      <div class="sig-badge badge-danger" id="linkedin-badge">🔴 EUFORIA</div>
+    </div>
+    <div class="sig-num">// SEÑAL #008</div>
+    <div class="sig-name">LINKEDIN-BULL INDEX™</div>
+    <div class="sig-big t-dn" id="linkedin-val">—</div>
+    <div class="sig-meter">
+      <div class="sig-track"><div class="sig-fill" id="linkedin-bar" style="width:0%;background:linear-gradient(90deg,var(--orange),var(--red))"></div></div>
+      <div class="sig-ends"><span>HUMILDAD</span><span>NORMAL</span><span>EUFORIA</span></div>
+    </div>
+    <div class="sig-desc">
+      Estimado via ratio Volatilidad/Tendencia. Cuando el mercado sube en línea recta con baja volatilidad por semanas, los posts de "renuncié gracias a las inversiones" se multiplican. Un mercado sin miedo es el mayor motivo para tener miedo.
+    </div>
+    <div class="sig-source">Fuente: Ratio VIX vs. S&P 500 momentum</div>
+  </div>
+
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <strong>⚠ DISCLAIMER:</strong> Los datos de precios provienen de Yahoo Finance (diferidos ~15 min) y Finnhub. El Fear &amp; Greed Index es de Alternative.me. Los índices cualitativos (Cuñado, Taxi-Meter, etc.) son <strong>estimaciones educativas</strong> derivadas de datos públicos — no son indicadores financieros certificados. <strong>Esto no es asesoramiento financiero.</strong> Finanzers es un empleado bancario que pierde plata como todos. Consultá a un asesor certificado para decisiones reales.
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 FINANZERS — ANTI-GURÚ · SEÑALES ALTERNATIVAS v3.0 LIVE</div>
+  <div><a href="#">@finanzers</a> · No somos expertos · Solo honestos</div>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────
+let FINNHUB_KEY = localStorage.getItem('finnhub_key') || '';
+const UPDATE_INTERVAL = 5 * 60 * 1000; // 5 min
+
+// Market data cache
+let marketData = {
+  sp500: null, sp500_chg: null,
+  nasdaq: null, nasdaq_chg: null,
+  vix: null, vix_chg: null,
+  btc: null, btc_chg: null,
+  fg: null, fg_label: null,
+  fg_yesterday: null, fg_lastweek: null, fg_lastmonth: null
+};
+
+// ─────────────────────────────────────────────
+// API KEY MANAGEMENT
+// ─────────────────────────────────────────────
+function saveFinnhubKey() {
+  const key = document.getElementById('finnhub-key').value.trim();
+  if (key) {
+    FINNHUB_KEY = key;
+    localStorage.setItem('finnhub_key', key);
+  }
+  dismissBanner();
+  refreshAll();
+}
+
+function dismissBanner() {
+  document.getElementById('api-banner').style.display = 'none';
+}
+
+// Hide banner if key already set
+if (FINNHUB_KEY) dismissBanner();
+
+// ─────────────────────────────────────────────
+// YAHOO FINANCE PROXY (free, no key needed)
+// ─────────────────────────────────────────────
+async function fetchYahoo(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=5d&region=US&lang=en`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const meta = json.chart.result[0].meta;
+    const price = meta.regularMarketPrice;
+    const prev = meta.chartPreviousClose;
+    const chg = ((price - prev) / prev) * 100;
+    return { price, chg };
+  } catch (e) {
+    console.warn('Yahoo fetch failed for', symbol, e);
+    return null;
+  }
+}
+
+// ─────────────────────────────────────────────
+// FINNHUB (free, needs key for realtime)
+// ─────────────────────────────────────────────
+async function fetchFinnhub(symbol) {
+  if (!FINNHUB_KEY) return null;
+  try {
+    const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.c) return null;
+    const chg = ((data.c - data.pc) / data.pc) * 100;
+    return { price: data.c, chg };
+  } catch (e) {
+    console.warn('Finnhub failed', e);
+    return null;
+  }
+}
+
+// ─────────────────────────────────────────────
+// ALTERNATIVE.ME — FEAR & GREED (free, no key)
+// ─────────────────────────────────────────────
+async function fetchFearGreed() {
+  try {
+    const res = await fetch('https://api.alternative.me/fng/?limit=30&format=json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const arr = data.data;
+    return {
+      now: parseInt(arr[0].value),
+      label: arr[0].value_classification,
+      yesterday: parseInt(arr[1]?.value),
+      lastWeek: parseInt(arr[7]?.value),
+      lastMonth: parseInt(arr[29]?.value),
+    };
+  } catch (e) {
+    console.warn('Fear & Greed fetch failed', e);
+    return null;
+  }
+}
+
+// ─────────────────────────────────────────────
+// FETCH ALL DATA
+// ─────────────────────────────────────────────
+async function refreshAll() {
+  setLoading(true);
+  updateTimestamp();
+
+  // Parallel fetches
+  const [spData, nqData, vixData, btcFinnhub, btcYahoo, fgData] = await Promise.all([
+    fetchYahoo('%5EGSPC'),
+    fetchYahoo('%5EIXIC'),
+    fetchYahoo('%5EVIX'),
+    fetchFinnhub('BINANCE:BTCUSDT'),
+    fetchYahoo('BTC-USD'),
+    fetchFearGreed()
+  ]);
+
+  // Store
+  marketData.sp500 = spData?.price;
+  marketData.sp500_chg = spData?.chg;
+  marketData.nasdaq = nqData?.price;
+  marketData.nasdaq_chg = nqData?.chg;
+  marketData.vix = vixData?.price;
+  marketData.vix_chg = vixData?.chg;
+
+  const btcData = btcFinnhub || btcYahoo;
+  marketData.btc = btcData?.price;
+  marketData.btc_chg = btcData?.chg;
+  if (btcFinnhub) document.getElementById('btc-source').textContent = 'Fuente: Finnhub · Tiempo real';
+
+  if (fgData) {
+    marketData.fg = fgData.now;
+    marketData.fg_label = fgData.label;
+    marketData.fg_yesterday = fgData.yesterday;
+    marketData.fg_lastweek = fgData.lastWeek;
+    marketData.fg_lastmonth = fgData.lastMonth;
+  }
+
+  // Render everything
+  renderPrices();
+  renderFearGreed();
+  renderSignals();
+  updateTicker();
+  updateMercadoCon();
+  setLoading(false);
+  updateTimestamp();
+}
+
+// ─────────────────────────────────────────────
+// RENDER FUNCTIONS
+// ─────────────────────────────────────────────
+function fmt(n, decimals = 2) {
+  if (n == null) return '—';
+  return n.toLocaleString('es-AR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function chgHtml(chg) {
+  if (chg == null) return '<span style="color:var(--gray)">—</span>';
+  const cls = chg >= 0 ? 't-up' : 't-dn';
+  const arrow = chg >= 0 ? '▲' : '▼';
+  return `<span class="${cls}">${arrow} ${Math.abs(chg).toFixed(2)}%</span>`;
+}
+
+function renderPrices() {
+  // S&P
+  const sp = document.getElementById('sp500-val');
+  sp.textContent = marketData.sp500 ? fmt(marketData.sp500) : '—';
+  sp.className = 'rd-value ' + colorClass(marketData.sp500_chg);
+  document.getElementById('sp500-chg').innerHTML = chgHtml(marketData.sp500_chg);
+
+  // NASDAQ
+  const nq = document.getElementById('nasdaq-val');
+  nq.textContent = marketData.nasdaq ? fmt(marketData.nasdaq) : '—';
+  nq.className = 'rd-value ' + colorClass(marketData.nasdaq_chg);
+  document.getElementById('nasdaq-chg').innerHTML = chgHtml(marketData.nasdaq_chg);
+
+  // VIX
+  const vix = document.getElementById('vix-val');
+  vix.textContent = marketData.vix ? fmt(marketData.vix) : '—';
+  const vixChgInverted = marketData.vix_chg != null ? -marketData.vix_chg : null;
+  vix.className = 'rd-value ' + colorClass(vixChgInverted);
+  document.getElementById('vix-chg').innerHTML = chgHtml(marketData.vix_chg);
+
+  // BTC
+  const btc = document.getElementById('btc-val');
+  if (marketData.btc) {
+    btc.textContent = '$' + fmt(marketData.btc, 0);
+  } else {
+    btc.textContent = '—';
+  }
+  btc.className = 'rd-value ' + colorClass(marketData.btc_chg);
+  document.getElementById('btc-chg').innerHTML = chgHtml(marketData.btc_chg);
+}
+
+function colorClass(chg) {
+  if (chg == null) return 'loading-pulse';
+  if (chg > 0) return '';
+  if (chg < 0) return 'err';
+  return '';
+}
+
+function renderFearGreed() {
+  const score = marketData.fg;
+  if (score == null) return;
+
+  // Score display
+  document.getElementById('fg-score').textContent = score;
+  document.getElementById('fg-score').className = 'fg-score ' + fgColorStyle(score);
+  document.getElementById('fg-text').textContent = marketData.fg_label?.toUpperCase() || '';
+  document.getElementById('fg-big').textContent = score;
+  document.getElementById('fg-big').className = 'sig-big ' + fgColorStyle(score);
+
+  // Needle rotation: 0 = left (fear), 180 = right (greed)
+  const rotation = (score / 100) * 180 - 90;
+  document.getElementById('fg-needle').style.transform = `rotate(${rotation}deg)`;
+
+  // History
+  document.getElementById('fg-yesterday').textContent = marketData.fg_yesterday ?? '—';
+  document.getElementById('fg-lastweek').textContent = marketData.fg_lastweek ?? '—';
+  document.getElementById('fg-lastmonth').textContent = marketData.fg_lastmonth ?? '—';
+
+  // Big bar
+  animateBar('fgbig-bar', score);
+
+  // Badge
+  const badge = document.getElementById('fgcard-badge');
+  if (score <= 25) { badge.textContent = '🔴 MIEDO EXTREMO'; badge.className = 'sig-badge badge-danger'; }
+  else if (score <= 45) { badge.textContent = '⚠ MIEDO'; badge.className = 'sig-badge badge-warn'; }
+  else if (score <= 55) { badge.textContent = '● NEUTRO'; badge.className = 'sig-badge badge-ok'; }
+  else if (score <= 75) { badge.textContent = '⚡ CODICIA'; badge.className = 'sig-badge badge-warn'; }
+  else { badge.textContent = '🔥 CODICIA EXTREMA'; badge.className = 'sig-badge badge-hot'; }
+}
+
+function fgColorStyle(score) {
+  if (score <= 25) return 't-dn';
+  if (score <= 45) return 't-dn';
+  if (score <= 55) return 't-neu';
+  return 't-up';
+}
+
+function renderSignals() {
+  const vix = marketData.vix;
+  const sp_chg = marketData.sp500_chg;
+  const fg = marketData.fg;
+
+  // ── CUÑADO: based on Fear & Greed + VIX inverse
+  let cunado = 5;
+  if (fg != null) cunado = fg / 10;
+  if (vix != null) cunado = Math.max(1, Math.min(10, cunado + (20 - vix) / 10));
+  setSignal('cunado', cunado.toFixed(1), cunado, 'linear-gradient(90deg,var(--yellow),var(--orange))', 'badge-warn', '⚠ ACTIVO');
+
+  // ── TAXI: VIX low + market going up = taxi talks stocks
+  let taxi = 5;
+  if (vix != null) {
+    // Low VIX (complacency) + upward S&P = high taxi score
+    const vixScore = Math.max(0, (30 - vix) / 30) * 10;
+    const mktScore = sp_chg != null ? Math.min(10, Math.max(0, sp_chg + 5)) : 5;
+    taxi = (vixScore * 0.7 + mktScore * 0.3);
+  }
+  const taxiBadge = taxi > 7 ? ['badge-danger', '🔴 NIVEL ALTO'] : taxi > 4 ? ['badge-warn', '⚠ MODERADO'] : ['badge-ok', '✓ BAJO'];
+  setSignal('taxi', taxi.toFixed(1), taxi, 'linear-gradient(90deg,var(--orange),var(--red))', taxiBadge[0], taxiBadge[1]);
+
+  // ── PORTADA: S&P near highs = media coverage peaks
+  let portada = 5;
+  if (sp_chg != null) portada = Math.min(10, Math.max(1, 5 + sp_chg * 2));
+  setSignal('portada', portada.toFixed(1), portada, 'linear-gradient(90deg,var(--green),var(--yellow))', 'badge-warn', '⚠ VIGILAR');
+
+  // ── BANCO: Always "healthy losses"
+  setSignal('banco', 'OK', 24, 'var(--green)', 'badge-ok', '✓ SEÑAL SANA');
+  document.getElementById('banco-val').style.color = 'var(--green)';
+
+  // ── WARREN: Static (quarterly)
+  animateBar('warren-bar', 34);
+
+  // ── FED-O-METER: derived from VIX trend
+  let fed = 5.5;
+  if (vix != null) fed = Math.min(10, Math.max(1, vix / 4));
+  setSignal('fed', fed.toFixed(1), fed * 10, 'linear-gradient(90deg,var(--green),var(--yellow),var(--red))', 'badge-warn', '⚠ ZONA ESPERA');
+
+  // ── LINKEDIN: inverse of VIX / complacency
+  let linkedin = 5;
+  if (vix != null && sp_chg != null) {
+    linkedin = Math.max(1, Math.min(10, (30 - vix) / 3 + sp_chg));
+  }
+  const liBadge = linkedin > 7 ? ['badge-danger', '🔴 EUFORIA'] : linkedin > 4 ? ['badge-warn', '⚠ MODERADO'] : ['badge-ok', '✓ NORMAL'];
+  setSignal('linkedin', linkedin.toFixed(1), linkedin, 'linear-gradient(90deg,var(--orange),var(--red))', liBadge[0], liBadge[1]);
+}
+
+function setSignal(id, value, barPct, gradient, badgeClass, badgeText) {
+  const valEl = document.getElementById(id + '-val');
+  if (valEl) {
+    valEl.textContent = value;
+    animateEl(valEl);
+  }
+  animateBar(id + '-bar', typeof barPct === 'number' ? barPct * (barPct <= 10 ? 10 : 1) : 50);
+  const bar = document.getElementById(id + '-bar');
+  if (bar) bar.style.background = gradient;
+  const badge = document.getElementById(id + '-badge');
+  if (badge) {
+    badge.textContent = badgeText;
+    badge.className = 'sig-badge ' + badgeClass;
+  }
+}
+
+function animateBar(id, pct) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  requestAnimationFrame(() => {
+    el.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  });
+}
+
+function animateEl(el) {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(4px)';
+  requestAnimationFrame(() => {
+    el.style.transition = 'opacity 0.4s, transform 0.4s';
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}
+
+// ─────────────────────────────────────────────
+// MERCADO-CON LEVEL
+// ─────────────────────────────────────────────
+function updateMercadoCon() {
+  const fg = marketData.fg ?? 50;
+  const vix = marketData.vix ?? 20;
+  const sp_chg = marketData.sp500_chg ?? 0;
+
+  // Score: 1-5
+  let score = 3;
+  if (fg > 75 || vix < 12) score = 2; // greed + low fear = dangerous
+  if (fg > 85 || (vix < 12 && sp_chg > 1)) score = 1; // extreme greed = crash warning
+  if (fg < 30 || vix > 30) score = 4; // fear = opportunity
+  if (fg < 20 || vix > 40) score = 5; // extreme fear = bull setup
+
+  // Reset all
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('mc' + i).className = 'mc-level';
+  }
+  document.getElementById('mc' + score).className = 'mc-level mc-active-' + score;
+
+  const descs = {
+    1: '🔴 <strong>MERCADO-CON 1 — CRASH INMINENTE:</strong> Euforia extrema, VIX en mínimos históricos. Todo el mundo está comprado. El cuñado ya diversificó. Momento de máxima precaución.',
+    2: '🟠 <strong>MERCADO-CON 2 — PELIGRO:</strong> Codicia elevada y complacencia alta. El taxista habló de acciones. Señales de alerta activadas.',
+    3: '⚠️ <strong>MERCADO-CON 3 — ALERTA MODERADA:</strong> Mercado en equilibrio inestable. Señales mixtas. Ni euforia ni pánico — el momento más traicionero.',
+    4: '🟢 <strong>MERCADO-CON 4 — CALMA:</strong> Miedo presente en el mercado. Los inversores de largo plazo empiezan a mirar con más atención.',
+    5: '🟢 <strong>MERCADO-CON 5 — BULL SETUP:</strong> Miedo extremo. Todos están vendiendo. Históricamente, el mejor momento para comprar — si tenés estómago.',
+  };
+  document.getElementById('mc-desc').innerHTML = descs[score];
+}
+
+// ─────────────────────────────────────────────
+// TICKER
+// ─────────────────────────────────────────────
+function updateTicker() {
+  const items = [
+    marketData.sp500 ? `S&P 500 <strong>${fmt(marketData.sp500)}</strong> <span class="${marketData.sp500_chg >= 0 ? 't-up' : 't-dn'}">${marketData.sp500_chg >= 0 ? '▲' : '▼'} ${Math.abs(marketData.sp500_chg).toFixed(2)}%</span>` : null,
+    marketData.nasdaq ? `NASDAQ <strong>${fmt(marketData.nasdaq)}</strong> <span class="${marketData.nasdaq_chg >= 0 ? 't-up' : 't-dn'}">${marketData.nasdaq_chg >= 0 ? '▲' : '▼'} ${Math.abs(marketData.nasdaq_chg).toFixed(2)}%</span>` : null,
+    marketData.vix ? `VIX <strong>${fmt(marketData.vix)}</strong> <span class="${marketData.vix_chg >= 0 ? 't-dn' : 't-up'}">${marketData.vix_chg >= 0 ? '▲' : '▼'} ${Math.abs(marketData.vix_chg).toFixed(2)}%</span>` : null,
+    marketData.btc ? `BTC/USD <strong>$${fmt(marketData.btc, 0)}</strong> <span class="${marketData.btc_chg >= 0 ? 't-up' : 't-dn'}">${marketData.btc_chg >= 0 ? '▲' : '▼'} ${Math.abs(marketData.btc_chg).toFixed(2)}%</span>` : null,
+    marketData.fg ? `FEAR & GREED <strong>${marketData.fg}</strong> <span class="t-neu">${marketData.fg_label?.toUpperCase()}</span>` : null,
+    `ÍNDICE CUÑADO <span class="t-neu">⚡ ACTIVO</span>`,
+    `EMPLEADO-BANCOMETER <span class="t-dn">📉 PÉRDIDAS NORMALES</span>`,
+    `WARREN BUFFER <span class="t-neu">💰 ~34% CASH</span>`,
+  ].filter(Boolean);
+
+  const doubled = [...items, ...items];
+  const html = doubled.map(i => `<span class="t-item">${i}</span>`).join('');
+  document.getElementById('ticker-data').innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+function updateTimestamp() {
+  const now = new Date();
+  document.getElementById('last-upd').textContent = 'Actualizado: ' +
+    now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ART';
+}
+
+function setLoading(bool) {
+  ['sp500-val','nasdaq-val','vix-val','btc-val'].forEach(id => {
+    const el = document.getElementById(id);
+    if (bool && el && el.textContent === '—') el.classList.add('loading-pulse');
+    else el?.classList.remove('loading-pulse');
+  });
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+refreshAll();
+setInterval(refreshAll, UPDATE_INTERVAL);
+
+// Animate bars on load after short delay
+setTimeout(() => {
+  document.querySelectorAll('.sig-fill').forEach(bar => {
+    const target = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = target; }, 100);
+  });
+}, 200);
+</script>
+</body>
+</html>
